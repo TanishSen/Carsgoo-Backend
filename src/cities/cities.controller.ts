@@ -1,8 +1,18 @@
-import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseArrayPipe,
+  Post,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Public } from '../auth/auth.decorators';
 import { CitiesService } from './cities.service';
 
 @ApiTags('cities')
+@Public()
 @Controller('cities')
 export class CitiesController {
   constructor(private readonly citiesService: CitiesService) {}
@@ -20,5 +30,14 @@ export class CitiesController {
   @ApiResponse({ status: 404, description: 'City not found' })
   findOne(@Param('id') id: string) {
     return this.citiesService.findOne(id);
+  }
+
+  @Post('validate')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Check which city names Carsgoo serves' })
+  validate(
+    @Body('cities', new ParseArrayPipe({ items: String })) cities: string[],
+  ) {
+    return this.citiesService.validateCities(cities);
   }
 }

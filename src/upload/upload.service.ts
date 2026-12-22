@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { extname } from 'path';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -36,11 +36,10 @@ export class UploadService {
 
   generateFileName(originalName: string): string {
     const ext = extname(originalName);
-    const uuid = uuidv4();
-    return `${uuid}${ext}`;
+    return `${randomUUID()}${ext}`;
   }
 
-  async saveFile(file: Express.Multer.File): Promise<string> {
+  saveFile(file: Express.Multer.File): string {
     this.validateFile(file);
 
     const fileName = this.generateFileName(file.originalname);
@@ -53,7 +52,7 @@ export class UploadService {
     return `uploads/cars/${fileName}`;
   }
 
-  async saveFiles(files: Express.Multer.File[]): Promise<string[]> {
+  saveFiles(files: Express.Multer.File[]): string[] {
     if (!files || files.length === 0) {
       return [];
     }
@@ -65,7 +64,7 @@ export class UploadService {
     const savedPaths: string[] = [];
 
     for (const file of files) {
-      const filePath = await this.saveFile(file);
+      const filePath = this.saveFile(file);
       savedPaths.push(filePath);
     }
 

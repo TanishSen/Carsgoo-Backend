@@ -1,58 +1,27 @@
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
-import { NestExpressApplication } from '@nestjs/platform-express';
-import { join } from 'path';
+import { configureApp } from './app.setup';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // Hosts such as Render sit behind one proxy. Rate limits need the real client IP.
+  app.set('trust proxy', 1);
+  configureApp(app);
 
-  // Serve static files from uploads directory
-  // Use absolute path to handle both dev and prod environments
-  const uploadsPath = process.env.NODE_ENV === 'production' 
-    ? join(__dirname, '..', 'uploads')
-    : join(process.cwd(), 'uploads');
-  
-  app.useStaticAssets(uploadsPath, {
-    prefix: '/uploads/',
-  });
-
-  console.log(`📂 Serving uploads from: ${uploadsPath}`);
-
-  // Enable CORS
-  const allowedOrigins = process.env.CORS_ORIGIN
-    ? process.env.CORS_ORIGIN.split(',')
-    : ['http://localhost:8080', 'http://localhost:3000'];
-  
-  app.enableCors({
-    origin: allowedOrigins,
-    credentials: true,
-  });
-
-  // Enable validation
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-    }),
-  );
-
-  // Swagger API Documentation
   const config = new DocumentBuilder()
-    .setTitle('Carsgoo Luxury Rentals API')
-    .setDescription('API for luxury car rental service')
+    .setTitle('Carsgoo API')
+    .setDescription('Bookings and fleet management for a car rental service')
     .setVersion('1.0')
-    .addTag('cars')
-    .addTag('bookings')
     .addBearerAuth()
     .build();
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, document);
+  SwaggerModule.setup('api', app, SwaggerModule.createDocument(app, config));
 
   const port = process.env.PORT ?? 3000;
   await app.listen(port);
-  console.log(`🚀 Application is running on: http://localhost:${port}`);
-  console.log(`📚 API Documentation: http://localhost:${port}/api`);
+  Logger.log(`Listening on port ${port}, docs at /api`, 'Bootstrap');
 }
-bootstrap();
+
+void bootstrap();

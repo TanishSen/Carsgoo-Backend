@@ -1,7 +1,24 @@
-import { IsString, IsNumber, IsArray, IsOptional, IsEnum, Min } from 'class-validator';
+import {
+  IsString,
+  IsNumber,
+  IsArray,
+  IsOptional,
+  IsEnum,
+  Min,
+} from 'class-validator';
 import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { CarStatus } from '@prisma/client';
+
+/** Multipart forms carry lists and objects as JSON text. */
+function parseJson(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  try {
+    return JSON.parse(value) as unknown;
+  } catch {
+    return undefined;
+  }
+}
 
 export class CreateCarDto {
   @ApiProperty()
@@ -50,33 +67,17 @@ export class CreateCarDto {
   @IsEnum(CarStatus)
   status?: CarStatus;
 
-  @ApiProperty({ type: [String] })
+  @ApiProperty({ type: [String], required: false })
+  @IsOptional()
   @IsArray()
-  @Transform(({ value }) => {
-    if (typeof value === 'string') {
-      try {
-        return JSON.parse(value);
-      } catch {
-        return [];
-      }
-    }
-    return Array.isArray(value) ? value : [];
-  })
-  images: string[];
+  @Transform(({ value }) => parseJson(value) ?? [])
+  images?: string[];
 
-  @ApiProperty({ type: [String] })
+  @ApiProperty({ type: [String], required: false })
+  @IsOptional()
   @IsArray()
-  @Transform(({ value }) => {
-    if (typeof value === 'string') {
-      try {
-        return JSON.parse(value);
-      } catch {
-        return [];
-      }
-    }
-    return Array.isArray(value) ? value : [];
-  })
-  features: string[];
+  @Transform(({ value }) => parseJson(value) ?? [])
+  features?: string[];
 
   @ApiProperty({ required: false })
   @IsOptional()
@@ -101,16 +102,7 @@ export class CreateCarDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
-  @Transform(({ value }) => {
-    if (typeof value === 'string') {
-      try {
-        return JSON.parse(value);
-      } catch {
-        return undefined;
-      }
-    }
-    return value;
-  })
+  @Transform(({ value }) => parseJson(value))
   pricing?: any; // JSON field for city-specific pricing
 }
 
