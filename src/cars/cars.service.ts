@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCarDto, UpdateCarDto, CarFilterDto } from './dto/car.dto';
 import {
@@ -21,7 +22,7 @@ export class CarsService {
     // Upload images if provided
     let imagePaths: string[] = [];
     if (files && files.length > 0) {
-      imagePaths = await this.uploadService.saveFiles(files);
+      imagePaths = this.uploadService.saveFiles(files);
     }
 
     return this.prisma.car.create({
@@ -36,9 +37,17 @@ export class CarsService {
   }
 
   async findAll(filters: CarFilterDto) {
-    const { cityId, status, minPrice, maxPrice, transmission, fuelType, category } = filters;
+    const {
+      cityId,
+      status,
+      minPrice,
+      maxPrice,
+      transmission,
+      fuelType,
+      category,
+    } = filters;
 
-    const where: any = {};
+    const where: Prisma.CarWhereInput = {};
 
     if (cityId) where.cityId = cityId;
     if (status) where.status = status;
@@ -46,9 +55,10 @@ export class CarsService {
     if (fuelType) where.fuelType = fuelType;
     if (category) where.category = category;
     if (minPrice || maxPrice) {
-      where.dailyPrice = {};
-      if (minPrice) where.dailyPrice.gte = Number(minPrice);
-      if (maxPrice) where.dailyPrice.lte = Number(maxPrice);
+      where.dailyPrice = {
+        gte: minPrice ? Number(minPrice) : undefined,
+        lte: maxPrice ? Number(maxPrice) : undefined,
+      };
     }
 
     return this.prisma.car.findMany({
@@ -100,13 +110,17 @@ export class CarsService {
     return car;
   }
 
-  async update(id: string, updateCarDto: UpdateCarDto, files?: Express.Multer.File[]) {
+  async update(
+    id: string,
+    updateCarDto: UpdateCarDto,
+    files?: Express.Multer.File[],
+  ) {
     const car = await this.findOne(id);
 
     // Upload new images if provided
     let imagePaths = car.images;
     if (files && files.length > 0) {
-      const newImagePaths = await this.uploadService.saveFiles(files);
+      const newImagePaths = this.uploadService.saveFiles(files);
       // If updating, keep existing images and add new ones (or replace based on your logic)
       imagePaths = [...imagePaths, ...newImagePaths];
     }
@@ -125,7 +139,7 @@ export class CarsService {
 
   async remove(id: string) {
     const car = await this.findOne(id);
-    
+
     // Delete associated images
     if (car.images && car.images.length > 0) {
       this.uploadService.deleteFiles(car.images);
@@ -159,9 +173,7 @@ export class CarsService {
     return overlappingBookings.length === 0;
   }
 
-  async validateCSVData(
-    csvData: CSVCarData[],
-  ): Promise<CSVValidationResult> {
+  async validateCSVData(csvData: CSVCarData[]): Promise<CSVValidationResult> {
     const errors: CSVValidationResult['errors'] = [];
     const warnings: CSVValidationResult['warnings'] = [];
     const duplicates: CSVValidationResult['duplicates'] = [];
@@ -198,9 +210,13 @@ export class CarsService {
         });
       } else {
         const pricing = row.pricing[0];
-        
+
         // Validate local package
-        if (!pricing.local || !pricing.local.baseFare || pricing.local.baseFare <= 0) {
+        if (
+          !pricing.local ||
+          !pricing.local.baseFare ||
+          pricing.local.baseFare <= 0
+        ) {
           errors.push({
             row: index + 2,
             field: 'localBaseFare',
@@ -208,9 +224,13 @@ export class CarsService {
             value: pricing.local?.baseFare,
           });
         }
-        
+
         // Validate outstation package
-        if (!pricing.outstation || !pricing.outstation.perKmRate || pricing.outstation.perKmRate <= 0) {
+        if (
+          !pricing.outstation ||
+          !pricing.outstation.perKmRate ||
+          pricing.outstation.perKmRate <= 0
+        ) {
           errors.push({
             row: index + 2,
             field: 'outstationPerKmRate',
@@ -218,9 +238,13 @@ export class CarsService {
             value: pricing.outstation?.perKmRate,
           });
         }
-        
+
         // Validate airport package
-        if (!pricing.airport || !pricing.airport.fixedPrice || pricing.airport.fixedPrice <= 0) {
+        if (
+          !pricing.airport ||
+          !pricing.airport.fixedPrice ||
+          pricing.airport.fixedPrice <= 0
+        ) {
           errors.push({
             row: index + 2,
             field: 'airportFixedPrice',
@@ -233,7 +257,8 @@ export class CarsService {
 
     // Check for duplicate cars within CSV (same brand, model, year)
     const carKeys = csvData.map(
-      (row) => `${row.brand.toUpperCase()}-${row.model.toUpperCase()}-${row.year}`,
+      (row) =>
+        `${row.brand.toUpperCase()}-${row.model.toUpperCase()}-${row.year}`,
     );
     const seen = new Set<string>();
 
@@ -254,8 +279,8 @@ export class CarsService {
     const existingCars = await this.prisma.car.findMany({
       where: {
         OR: csvData.map((row) => ({
-          brand: { equals: row.brand, mode: 'insensitive' as any },
-          model: { equals: row.model, mode: 'insensitive' as any },
+          brand: { equals: row.brand, mode: 'insensitive' as const },
+          model: { equals: row.model, mode: 'insensitive' as const },
           year: row.year,
         })),
       },
@@ -267,7 +292,8 @@ export class CarsService {
     });
 
     const existingKeys = existingCars.map(
-      (car) => `${car.brand.toUpperCase()}-${car.model.toUpperCase()}-${car.year}`,
+      (car) =>
+        `${car.brand.toUpperCase()}-${car.model.toUpperCase()}-${car.year}`,
     );
 
     csvData.forEach((row, index) => {
@@ -315,14 +341,16 @@ export class CarsService {
         // Check if car exists by brand, model, and year
         const existingCar = await this.prisma.car.findFirst({
           where: {
-            brand: { equals: row.brand, mode: 'insensitive' as any },
-            model: { equals: row.model, mode: 'insensitive' as any },
+            brand: { equals: row.brand, mode: 'insensitive' as const },
+            model: { equals: row.model, mode: 'insensitive' as const },
             year: row.year,
+            cityId: city.id,
           },
         });
 
         // Extract primary city and fallback daily price from pricing
-        const firstPricing = row.pricing && row.pricing.length > 0 ? row.pricing[0] : null;
+        const firstPricing =
+          row.pricing && row.pricing.length > 0 ? row.pricing[0] : null;
         const fallbackDailyPrice = firstPricing?.local?.baseFare || 5000;
 
         const carData = {
@@ -364,7 +392,7 @@ export class CarsService {
         result.failed++;
         result.errors.push({
           row: i + 2,
-          message: error.message || 'Unknown error occurred',
+          message: error instanceof Error ? error.message : 'Unknown error',
         });
       }
     }

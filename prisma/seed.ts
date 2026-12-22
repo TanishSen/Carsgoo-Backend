@@ -1,4 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import { City, PrismaClient } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
@@ -21,8 +22,15 @@ const carTemplates = [
     seats: 5,
     transmission: 'Automatic',
     fuelType: 'Petrol',
-    description: 'Premium luxury sedan with advanced features, ambient lighting, and executive comfort',
-    features: ['Premium Leather Seats', 'Advanced Safety', 'Ambient Lighting', 'Sunroof', 'Premium Audio'],
+    description:
+      'Premium luxury sedan with advanced features, ambient lighting, and executive comfort',
+    features: [
+      'Premium Leather Seats',
+      'Advanced Safety',
+      'Ambient Lighting',
+      'Sunroof',
+      'Premium Audio',
+    ],
     images: ['uploads/cars/mercedes-s-class.jpg'],
   },
   {
@@ -32,8 +40,15 @@ const carTemplates = [
     seats: 5,
     transmission: 'Automatic',
     fuelType: 'Diesel',
-    description: 'Executive comfort with gesture control, premium audio, and cutting-edge technology',
-    features: ['Executive Comfort', 'Premium Audio', 'Gesture Control', 'Adaptive Suspension', 'Night Vision'],
+    description:
+      'Executive comfort with gesture control, premium audio, and cutting-edge technology',
+    features: [
+      'Executive Comfort',
+      'Premium Audio',
+      'Gesture Control',
+      'Adaptive Suspension',
+      'Night Vision',
+    ],
     images: ['uploads/cars/bmw-7-series.jpg'],
   },
   {
@@ -43,8 +58,15 @@ const carTemplates = [
     seats: 5,
     transmission: 'Automatic',
     fuelType: 'Petrol',
-    description: 'Sophisticated luxury sedan with matrix LED headlights and premium comfort',
-    features: ['Matrix LED', 'Premium Comfort', 'Virtual Cockpit', 'Massage Seats', 'Bang & Olufsen Audio'],
+    description:
+      'Sophisticated luxury sedan with matrix LED headlights and premium comfort',
+    features: [
+      'Matrix LED',
+      'Premium Comfort',
+      'Virtual Cockpit',
+      'Massage Seats',
+      'Bang & Olufsen Audio',
+    ],
     images: ['uploads/cars/audi-a8.jpg'],
   },
   {
@@ -54,8 +76,15 @@ const carTemplates = [
     seats: 5,
     transmission: 'Automatic',
     fuelType: 'Diesel',
-    description: 'British elegance meets modern luxury with sophisticated design and performance',
-    features: ['British Luxury', 'Premium Interior', 'Advanced Tech', 'Meridian Audio', 'Panoramic Roof'],
+    description:
+      'British elegance meets modern luxury with sophisticated design and performance',
+    features: [
+      'British Luxury',
+      'Premium Interior',
+      'Advanced Tech',
+      'Meridian Audio',
+      'Panoramic Roof',
+    ],
     images: ['uploads/cars/jaguar-xj.jpg'],
   },
   {
@@ -65,8 +94,15 @@ const carTemplates = [
     seats: 7,
     transmission: 'Automatic',
     fuelType: 'Diesel',
-    description: 'Iconic luxury SUV with terrain response system and commanding presence',
-    features: ['Terrain Response', 'Premium Cabin', 'Air Suspension', 'Panoramic Roof', 'Premium Audio'],
+    description:
+      'Iconic luxury SUV with terrain response system and commanding presence',
+    features: [
+      'Terrain Response',
+      'Premium Cabin',
+      'Air Suspension',
+      'Panoramic Roof',
+      'Premium Audio',
+    ],
     images: ['uploads/cars/range-rover-vogue.jpg'],
   },
   {
@@ -76,8 +112,15 @@ const carTemplates = [
     seats: 5,
     transmission: 'Automatic',
     fuelType: 'Petrol',
-    description: 'Sports car performance in an SUV package with dynamic handling',
-    features: ['Sport Performance', 'Premium Interior', 'Dynamic Handling', 'Adaptive Air Suspension', 'Bose Audio'],
+    description:
+      'Sports car performance in an SUV package with dynamic handling',
+    features: [
+      'Sport Performance',
+      'Premium Interior',
+      'Dynamic Handling',
+      'Adaptive Air Suspension',
+      'Bose Audio',
+    ],
     images: ['uploads/cars/porsche-cayenne.jpg'],
   },
   {
@@ -87,8 +130,15 @@ const carTemplates = [
     seats: 7,
     transmission: 'Automatic',
     fuelType: 'Diesel',
-    description: 'The S-Class of SUVs with luxurious comfort for seven passengers',
-    features: ['7-Seater Luxury', 'AIRMATIC Suspension', 'Premium Comfort', 'Burmester Audio', 'Panoramic Sunroof'],
+    description:
+      'The S-Class of SUVs with luxurious comfort for seven passengers',
+    features: [
+      '7-Seater Luxury',
+      'AIRMATIC Suspension',
+      'Premium Comfort',
+      'Burmester Audio',
+      'Panoramic Sunroof',
+    ],
     images: ['uploads/cars/mercedes-gls.jpg'],
   },
   {
@@ -98,8 +148,15 @@ const carTemplates = [
     seats: 7,
     transmission: 'Automatic',
     fuelType: 'Diesel',
-    description: 'Flagship luxury SUV with spacious cabin and cutting-edge technology',
-    features: ['Spacious Cabin', 'Luxury Seating', 'Advanced Tech', 'Harman Kardon Audio', 'Sky Lounge Roof'],
+    description:
+      'Flagship luxury SUV with spacious cabin and cutting-edge technology',
+    features: [
+      'Spacious Cabin',
+      'Luxury Seating',
+      'Advanced Tech',
+      'Harman Kardon Audio',
+      'Sky Lounge Roof',
+    ],
     images: ['uploads/cars/bmw-x7.jpg'],
   },
   {
@@ -109,8 +166,15 @@ const carTemplates = [
     seats: 7,
     transmission: 'Automatic',
     fuelType: 'Diesel',
-    description: 'Premium SUV with Quattro all-wheel drive and sophisticated design',
-    features: ['Quattro AWD', '7-Seater Comfort', 'Virtual Cockpit', 'Adaptive Cruise', 'Matrix LED'],
+    description:
+      'Premium SUV with Quattro all-wheel drive and sophisticated design',
+    features: [
+      'Quattro AWD',
+      '7-Seater Comfort',
+      'Virtual Cockpit',
+      'Adaptive Cruise',
+      'Matrix LED',
+    ],
     images: ['uploads/cars/audi-q7.jpg'],
   },
   {
@@ -120,8 +184,15 @@ const carTemplates = [
     seats: 7,
     transmission: 'Automatic',
     fuelType: 'Diesel',
-    description: 'Scandinavian luxury with world-class safety and refined comfort',
-    features: ['World-Class Safety', 'Scandinavian Design', 'Premium Comfort', 'Bowers & Wilkins Audio', 'Air Suspension'],
+    description:
+      'Scandinavian luxury with world-class safety and refined comfort',
+    features: [
+      'World-Class Safety',
+      'Scandinavian Design',
+      'Premium Comfort',
+      'Bowers & Wilkins Audio',
+      'Air Suspension',
+    ],
     images: ['uploads/cars/volvo-xc90.jpg'],
   },
   {
@@ -131,8 +202,15 @@ const carTemplates = [
     seats: 5,
     transmission: 'Automatic',
     fuelType: 'Hybrid',
-    description: 'Hybrid luxury sedan with exceptional refinement and reliability',
-    features: ['Hybrid Technology', 'Premium Refinement', 'Mark Levinson Audio', 'Safety Sense', 'Comfort Plus'],
+    description:
+      'Hybrid luxury sedan with exceptional refinement and reliability',
+    features: [
+      'Hybrid Technology',
+      'Premium Refinement',
+      'Mark Levinson Audio',
+      'Safety Sense',
+      'Comfort Plus',
+    ],
     images: ['uploads/cars/lexus-es.jpg'],
   },
   {
@@ -142,8 +220,15 @@ const carTemplates = [
     seats: 5,
     transmission: 'Automatic',
     fuelType: 'Electric',
-    description: 'Electric luxury sedan with autopilot and ludicrous acceleration',
-    features: ['Electric Power', 'Autopilot', 'Premium Interior', 'Glass Roof', 'Premium Audio'],
+    description:
+      'Electric luxury sedan with autopilot and ludicrous acceleration',
+    features: [
+      'Electric Power',
+      'Autopilot',
+      'Premium Interior',
+      'Glass Roof',
+      'Premium Audio',
+    ],
     images: ['uploads/cars/tesla-model-s.jpg'],
   },
 ];
@@ -151,14 +236,14 @@ const carTemplates = [
 const generatePricing = (citySlug: string) => {
   // Base prices vary by city
   const cityMultipliers: { [key: string]: number } = {
-    'mumbai': 1.2,
+    mumbai: 1.2,
     'delhi-ncr': 1.15,
-    'bengaluru': 1.1,
-    'hyderabad': 1.0,
-    'chennai': 1.0,
-    'pune': 1.05,
-    'kolkata': 0.95,
-    'ahmedabad': 0.95,
+    bengaluru: 1.1,
+    hyderabad: 1.0,
+    chennai: 1.0,
+    pune: 1.05,
+    kolkata: 0.95,
+    ahmedabad: 0.95,
   };
 
   const multiplier = cityMultipliers[citySlug] || 1.0;
@@ -186,7 +271,20 @@ const generatePricing = (citySlug: string) => {
   ];
 };
 
+// Deletes everything first, so it must be asked for by name in production.
+const inProduction = process.env.NODE_ENV === 'production';
+const demoPassword =
+  process.env.SEED_PASSWORD ?? (inProduction ? undefined : 'demo123');
+
 async function main() {
+  if (inProduction && process.env.SEED_RESET !== 'yes') {
+    throw new Error(
+      'This erases the database. Set SEED_RESET=yes to go ahead.',
+    );
+  }
+  if (!demoPassword)
+    throw new Error('Set SEED_PASSWORD for the demo accounts.');
+
   console.log('🌱 Starting database seed...');
 
   // Clear existing data
@@ -200,11 +298,12 @@ async function main() {
 
   // Create demo users
   console.log('👤 Creating demo users...');
+  const password = await bcrypt.hash(demoPassword, 12);
   await prisma.user.create({
     data: {
       id: 'customer-demo-user-id-001',
       email: 'customer@carsgoo.com',
-      password: 'demo123', // In production, this should be hashed
+      password,
       role: 'CUSTOMER',
       firstName: 'Demo',
       lastName: 'Customer',
@@ -218,7 +317,7 @@ async function main() {
     data: {
       id: 'worker-demo-user-id-001',
       email: 'worker@carsgoo.com',
-      password: 'demo123',
+      password,
       role: 'WORKER',
       firstName: 'Demo',
       lastName: 'Worker',
@@ -232,7 +331,7 @@ async function main() {
     data: {
       id: 'admin-demo-user-id-001',
       email: 'admin@carsgoo.com',
-      password: 'demo123',
+      password,
       role: 'ADMIN',
       firstName: 'Demo',
       lastName: 'Admin',
@@ -244,7 +343,7 @@ async function main() {
 
   // Create cities
   console.log('🏙️  Creating cities...');
-  const createdCities: any[] = [];
+  const createdCities: City[] = [];
   for (const cityData of cities) {
     const city = await prisma.city.create({
       data: {
@@ -264,7 +363,7 @@ async function main() {
 
   for (const city of createdCities) {
     console.log(`\n   Creating cars for ${city.name}:`);
-    
+
     // Select 3-4 random cars for each city
     const numCars = Math.floor(Math.random() * 2) + 3; // 3 or 4 cars
     const shuffled = [...carTemplates].sort(() => 0.5 - Math.random());
@@ -307,7 +406,9 @@ async function main() {
   console.log(`\n✅ Seed completed successfully!`);
   console.log(`   📊 Total cities: ${createdCities.length}`);
   console.log(`   📊 Total cars: ${totalCars}`);
-  console.log(`   📊 Average cars per city: ${(totalCars / createdCities.length).toFixed(1)}`);
+  console.log(
+    `   📊 Average cars per city: ${(totalCars / createdCities.length).toFixed(1)}`,
+  );
 }
 
 main()

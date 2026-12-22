@@ -1,8 +1,16 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { type AuthUser, isStaff } from '../auth/auth.decorators';
 import { PrismaService } from '../prisma/prisma.service';
 import { CarsService } from '../cars/cars.service';
 import { CreateBookingDto, UpdateBookingDto } from './dto/booking.dto';
 import { BookingStatus } from '@prisma/client';
+import { priceTrip } from './pricing';
 
 @Injectable()
 export class BookingsService {
@@ -11,11 +19,21 @@ export class BookingsService {
     private carsService: CarsService,
   ) {}
 
-  async create(createBookingDto: CreateBookingDto) {
-    const { carId, startDate, endDate, userId } = createBookingDto;
+  async create(user: AuthUser, createBookingDto: CreateBookingDto) {
+    const {
+      userId,
+      packageType = 'local',
+      withDriver = false,
+      insurance = false,
+      ...details
+    } = createBookingDto;
+    const startDate = new Date(details.startDate);
+    const endDate = new Date(details.endDate);
+    if (endDate < startDate) {
+      throw new BadRequestException('The booking ends before it starts');
+    }
 
-    // Check if car exists
-    await this.carsService.findOne(carId);
+    const car = await this.carsService.findOne(details.carId);
 
     // UNLIMITED INVENTORY: Cars are always available
     // No need to check availability - multiple bookings allowed
@@ -23,9 +41,21 @@ export class BookingsService {
     // Create booking
     const booking = await this.prisma.booking.create({
       data: {
-        ...createBookingDto,
-        startDate: new Date(startDate),
-        endDate: new Date(endDate),
+        ...details,
+        // Staff can book for a customer. Customers only book for themselves.
+        userId: isStaff(user) && userId ? userId : user.id,
+        startDate,
+        endDate,
+        packageType,
+        // Priced here, so the amount never depends on what the client sends.
+        totalPrice: priceTrip({
+          dailyPrice: car.dailyPrice,
+          startDate,
+          endDate,
+          packageType,
+          withDriver,
+          insurance,
+        }),
       },
       include: {
         car: {
@@ -109,10 +139,15 @@ export class BookingsService {
 
   async update(id: string, updateBookingDto: UpdateBookingDto) {
     await this.findOne(id);
+    const { startDate, endDate, ...changes } = updateBookingDto;
 
     const booking = await this.prisma.booking.update({
       where: { id },
-      data: updateBookingDto,
+      data: {
+        ...changes,
+        startDate: startDate && new Date(startDate),
+        endDate: endDate && new Date(endDate),
+      },
       include: {
         car: {
           include: {
@@ -138,11 +173,28 @@ export class BookingsService {
     return booking;
   }
 
-  async cancel(id: string) {
+  async findOneFor(user: AuthUser, id: string) {
+    const booking = await this.findOne(id);
+    this.assertCanAccess(user, booking.userId);
+    return booking;
+  }
+
+  async cancel(user: AuthUser, id: string) {
+    const { status } = await this.findOneFor(user, id);
+    if (status !== 'PENDING' && status !== 'CONFIRMED') {
+      throw new ConflictException('Only upcoming bookings can be cancelled');
+    }
     return this.update(id, { status: BookingStatus.CANCELLED });
   }
 
-  async getUserBookings(userId: string) {
+  async getUserBookings(user: AuthUser, userId: string) {
+    this.assertCanAccess(user, userId);
     return this.findAll({ userId });
+  }
+
+  private assertCanAccess(user: AuthUser, ownerId: string) {
+    if (!isStaff(user) && user.id !== ownerId) {
+      throw new ForbiddenException('This booking belongs to another account');
+    }
   }
 }

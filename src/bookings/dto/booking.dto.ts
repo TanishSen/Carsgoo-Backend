@@ -1,11 +1,25 @@
-import { IsString, IsNumber, IsOptional, IsEnum, IsDateString, Min } from 'class-validator';
-import { ApiProperty, PartialType } from '@nestjs/swagger';
+import {
+  IsBoolean,
+  IsDateString,
+  IsEnum,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+} from 'class-validator';
+import { ApiProperty, OmitType, PartialType } from '@nestjs/swagger';
 import { BookingStatus } from '@prisma/client';
+import { PACKAGE_TYPES, type PackageType } from '../pricing';
 
 export class CreateBookingDto {
-  @ApiProperty()
+  @ApiProperty({
+    required: false,
+    description: 'Staff only: the customer to book for. Ignored for customers.',
+  })
+  @IsOptional()
   @IsString()
-  userId: string;
+  userId?: string;
 
   @ApiProperty()
   @IsString()
@@ -29,20 +43,20 @@ export class CreateBookingDto {
   @IsString()
   dropoffTime?: string;
 
-  @ApiProperty()
-  @IsNumber()
-  @Min(0)
-  totalPrice: number;
-
-  @ApiProperty({ enum: BookingStatus, default: BookingStatus.PENDING })
+  @ApiProperty({ enum: PACKAGE_TYPES, default: 'local' })
   @IsOptional()
-  @IsEnum(BookingStatus)
-  status?: BookingStatus;
+  @IsIn(PACKAGE_TYPES)
+  packageType?: PackageType;
 
-  @ApiProperty({ default: 'local' })
+  @ApiProperty({ default: false, description: 'Adds a driver to the price' })
   @IsOptional()
-  @IsString()
-  packageType?: string;
+  @IsBoolean()
+  withDriver?: boolean;
+
+  @ApiProperty({ default: false, description: 'Adds insurance to the price' })
+  @IsOptional()
+  @IsBoolean()
+  insurance?: boolean;
 
   @ApiProperty({ required: false })
   @IsOptional()
@@ -50,4 +64,17 @@ export class CreateBookingDto {
   notes?: string;
 }
 
-export class UpdateBookingDto extends PartialType(CreateBookingDto) {}
+export class UpdateBookingDto extends PartialType(
+  OmitType(CreateBookingDto, ['userId', 'carId', 'withDriver', 'insurance']),
+) {
+  @ApiProperty({ enum: BookingStatus, required: false })
+  @IsOptional()
+  @IsEnum(BookingStatus)
+  status?: BookingStatus;
+
+  @ApiProperty({ required: false, description: 'Overrides the quoted price' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  totalPrice?: number;
+}

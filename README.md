@@ -1,98 +1,96 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Carsgoo Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+The booking API behind [Carsgoo](https://github.com/TanishSen/Carsgoo-Frontend), a luxury car rental site. It handles accounts, the fleet across eight Indian cities, and bookings from request to completion.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Built with NestJS 11, Prisma and PostgreSQL.
 
-## Description
+## What it does
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **Accounts:** sign-up and login with bcrypt-hashed passwords and signed tokens that last a day
+- **Roles:** customers, workers and admins, checked on every request
+- **Bookings:** priced on the server, private to the customer who made them, and managed by staff
+- **Fleet:** search and filter cars, upload photos, and import cars from a spreadsheet with row-by-row error reports
+- **Docs:** interactive API reference at `/api`
 
-## Project setup
+## Who can do what
 
-```bash
-$ npm install
-```
+Every route needs a login unless it is listed as public here.
 
-## Compile and run the project
+| | Anyone | Customer | Worker, admin |
+| --- | :---: | :---: | :---: |
+| Browse cars and cities | ✓ | ✓ | ✓ |
+| Create a booking | | ✓ | ✓, for any customer |
+| View or cancel a booking | | Their own | ✓ |
+| List and update all bookings | | | ✓ |
+| Add, edit, import or remove cars | | | ✓ |
+
+Sign-up always creates a customer. The server ignores any role, owner, status or price a customer sends.
+
+## Run it
+
+Needs Node.js 22 or newer, and Docker for the database.
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
 ```
-
-## Run tests
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cp .env.example .env
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Set `JWT_SECRET` in `.env`, then:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+docker compose up -d
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+```bash
+npx prisma migrate deploy && npm run prisma:seed
+```
 
-## Resources
+```bash
+npm run start:dev
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+The API runs on http://localhost:3000. The seed adds eight cities, their cars, and three demo accounts with the password `demo123`: `customer@carsgoo.com`, `worker@carsgoo.com` and `admin@carsgoo.com`.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+> The seed erases the database first. In production it only runs with `SEED_RESET=yes` and a `SEED_PASSWORD` of your own.
 
-## Support
+## Main routes
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+| Route | Purpose |
+| --- | --- |
+| `POST /auth/register`, `POST /auth/login` | Get a token |
+| `GET /auth/me` | The logged-in user |
+| `GET /cars`, `GET /cars/:id` | Browse the fleet |
+| `POST /cars/validate-csv`, `POST /cars/bulk-upload` | Check, then import, a spreadsheet |
+| `POST /bookings`, `PATCH /bookings/:id/cancel` | Book and cancel |
+| `GET /bookings/user/:userId` | One customer's bookings |
 
-## Stay in touch
+Send the token as `Authorization: Bearer <token>`.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## How bookings are priced
 
-## License
+The daily rate times the number of days, plus ₹500 a day for a driver and ₹200 a day for insurance, plus 18% GST. Outstation trips cost 1.5 times the daily rate. Airport transfers are a flat 30% of it. The rules live in [`src/bookings/pricing.ts`](src/bookings/pricing.ts).
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## Tests
+
+```bash
+npm test
+```
+
+```bash
+npm run test:e2e
+```
+
+The end-to-end tests need a separate PostgreSQL database in `DATABASE_URL`, because they clear it first. They cover logins, access to other people's bookings, server-side pricing and staff-only routes. CI runs everything on each pull request.
+
+## Deploy
+
+[`render.yaml`](render.yaml) describes the API and its database for Render, and [`railway.json`](railway.json) does the same for Railway. Set `CORS_ORIGIN` to the address of the frontend. Migrations run on every start.
+
+Uploaded photos are saved to `uploads/` on disk, so use a host with a persistent disk to keep them between deploys.
+
+## Limits
+
+There is no payment provider. The `Payment`, `Review` and `Document` tables exist, but no routes use them yet.
