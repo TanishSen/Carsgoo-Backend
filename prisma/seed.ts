@@ -31,7 +31,7 @@ const carTemplates = [
       'Sunroof',
       'Premium Audio',
     ],
-    images: ['uploads/cars/mercedes-s-class.jpg'],
+    images: [],
   },
   {
     brand: 'BMW',
@@ -49,7 +49,10 @@ const carTemplates = [
       'Adaptive Suspension',
       'Night Vision',
     ],
-    images: ['uploads/cars/bmw-7-series.jpg'],
+    images: [
+      'uploads/cars/51a996c9-2a70-49f4-8f5d-d7ecbcc7a98e.webp',
+      'uploads/cars/40e2b7aa-d6a8-435d-ac3e-173696d458bf.webp',
+    ],
   },
   {
     brand: 'Audi',
@@ -67,7 +70,7 @@ const carTemplates = [
       'Massage Seats',
       'Bang & Olufsen Audio',
     ],
-    images: ['uploads/cars/audi-a8.jpg'],
+    images: [],
   },
   {
     brand: 'Jaguar',
@@ -85,7 +88,7 @@ const carTemplates = [
       'Meridian Audio',
       'Panoramic Roof',
     ],
-    images: ['uploads/cars/jaguar-xj.jpg'],
+    images: [],
   },
   {
     brand: 'Range Rover',
@@ -103,7 +106,7 @@ const carTemplates = [
       'Panoramic Roof',
       'Premium Audio',
     ],
-    images: ['uploads/cars/range-rover-vogue.jpg'],
+    images: [],
   },
   {
     brand: 'Porsche',
@@ -121,7 +124,7 @@ const carTemplates = [
       'Adaptive Air Suspension',
       'Bose Audio',
     ],
-    images: ['uploads/cars/porsche-cayenne.jpg'],
+    images: [],
   },
   {
     brand: 'Mercedes-Benz',
@@ -139,7 +142,7 @@ const carTemplates = [
       'Burmester Audio',
       'Panoramic Sunroof',
     ],
-    images: ['uploads/cars/mercedes-gls.jpg'],
+    images: [],
   },
   {
     brand: 'BMW',
@@ -157,7 +160,7 @@ const carTemplates = [
       'Harman Kardon Audio',
       'Sky Lounge Roof',
     ],
-    images: ['uploads/cars/bmw-x7.jpg'],
+    images: [],
   },
   {
     brand: 'Audi',
@@ -175,7 +178,7 @@ const carTemplates = [
       'Adaptive Cruise',
       'Matrix LED',
     ],
-    images: ['uploads/cars/audi-q7.jpg'],
+    images: [],
   },
   {
     brand: 'Volvo',
@@ -193,7 +196,7 @@ const carTemplates = [
       'Bowers & Wilkins Audio',
       'Air Suspension',
     ],
-    images: ['uploads/cars/volvo-xc90.jpg'],
+    images: [],
   },
   {
     brand: 'Lexus',
@@ -211,7 +214,7 @@ const carTemplates = [
       'Safety Sense',
       'Comfort Plus',
     ],
-    images: ['uploads/cars/lexus-es.jpg'],
+    images: [],
   },
   {
     brand: 'Tesla',
@@ -229,7 +232,7 @@ const carTemplates = [
       'Glass Roof',
       'Premium Audio',
     ],
-    images: ['uploads/cars/tesla-model-s.jpg'],
+    images: [],
   },
 ];
 
