@@ -71,7 +71,15 @@ Send the token as `Authorization: Bearer <token>`.
 
 ## How bookings are priced
 
-The daily rate times the number of days, plus ₹500 a day for a driver and ₹200 a day for insurance, plus 18% GST. Outstation trips cost 1.5 times the daily rate. Airport transfers are a flat 30% of it. The rules live in [`src/bookings/pricing.ts`](src/bookings/pricing.ts).
+Each car has a published tariff for its city, and bookings are charged from it:
+
+| Package | Fare before 5% GST |
+| --- | --- |
+| Local | Base fare for each day |
+| Outstation | Per-km rate times the daily minimum, plus the driver's allowance, for each day |
+| Airport | One flat fare |
+
+Every fare includes the driver. Extra hours and kilometres are billed after the trip. Cars without a tariff use their daily rate instead. The rules live in [`src/bookings/pricing.ts`](src/bookings/pricing.ts).
 
 ## Tests
 

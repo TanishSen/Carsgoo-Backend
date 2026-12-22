@@ -80,7 +80,8 @@ describe('Carsgoo API', () => {
         year: 2024,
         category: 'Luxury Sedan',
         cityId,
-        dailyPrice: 5000,
+        dailyPrice: 4000,
+        pricing: [{ citySlug: 'testville', local: { baseFare: 5000 } }],
       },
     });
     carId = car.id;
@@ -165,12 +166,11 @@ describe('Carsgoo API', () => {
         userId: bob.user.id,
         totalPrice: 1,
         status: 'COMPLETED',
-        withDriver: true,
       });
       expect(status).toBe(201);
       expect(body).toMatchObject({
         userId: alice.user.id,
-        totalPrice: 12980,
+        totalPrice: 10500,
         status: 'PENDING',
       });
     });
