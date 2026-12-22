@@ -1,4 +1,4 @@
-import { priceTrip, Tariff, Trip } from './pricing';
+import { findTariff, priceTrip, Tariff, Trip } from './pricing';
 
 const tariff: Tariff = {
   citySlug: 'chennai',
@@ -40,4 +40,21 @@ describe('priceTrip', () => {
     const { startDate } = trip();
     expect(priceTrip(trip({ endDate: startDate }))).toBe(5250);
   });
+});
+
+describe('findTariff', () => {
+  const kolkata = { citySlug: 'kolkata', local: { baseFare: 2000 } };
+
+  it('finds the prices of one city', () => {
+    expect(findTariff([{ citySlug: 'delhi' }, kolkata], 'kolkata')).toBe(
+      kolkata,
+    );
+  });
+
+  it.each([null, {}, 'free', [null], [{}], []])(
+    'treats %j as having no prices',
+    (pricing) => {
+      expect(findTariff(pricing, 'kolkata')).toBeUndefined();
+    },
+  );
 });

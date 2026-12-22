@@ -16,6 +16,17 @@ export interface Tariff {
   airport?: { fixedPrice: number };
 }
 
+/** Finds a city's prices. The column holds any JSON, so anything else in it counts as no prices. */
+export function findTariff(
+  pricing: unknown,
+  citySlug: string,
+): Tariff | undefined {
+  if (!Array.isArray(pricing)) return undefined;
+  return (pricing as (Tariff | null)[]).find(
+    (tariff) => tariff?.citySlug === citySlug,
+  ) as Tariff | undefined;
+}
+
 export interface Trip {
   /** Used for any package the city's tariff doesn't cover. */
   dailyPrice: number;
