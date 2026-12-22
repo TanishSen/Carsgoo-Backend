@@ -10,7 +10,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CarsService } from '../cars/cars.service';
 import { CreateBookingDto, UpdateBookingDto } from './dto/booking.dto';
 import { BookingStatus } from '@prisma/client';
-import { priceTrip, type Tariff } from './pricing';
+import { findTariff, priceTrip } from './pricing';
 
 @Injectable()
 export class BookingsService {
@@ -28,7 +28,6 @@ export class BookingsService {
     }
 
     const car = await this.carsService.findOne(details.carId);
-    const tariffs = car.pricing as unknown as Tariff[] | null;
 
     // UNLIMITED INVENTORY: Cars are always available
     // No need to check availability - multiple bookings allowed
@@ -45,7 +44,7 @@ export class BookingsService {
         // Priced here, so the amount never depends on what the client sends.
         totalPrice: priceTrip({
           dailyPrice: car.dailyPrice,
-          tariff: tariffs?.find(({ citySlug }) => citySlug === car.city.slug),
+          tariff: findTariff(car.pricing, car.city.slug),
           startDate,
           endDate,
           packageType,
