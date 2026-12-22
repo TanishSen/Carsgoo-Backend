@@ -1,28 +1,43 @@
-import { priceTrip, Trip } from './pricing';
+import { priceTrip, Tariff, Trip } from './pricing';
+
+const tariff: Tariff = {
+  citySlug: 'chennai',
+  local: { baseFare: 5000 },
+  outstation: { perKmRate: 18, minimumKmPerDay: 300, driverBattaPerDay: 600 },
+  airport: { fixedPrice: 2500 },
+};
 
 const trip = (changes: Partial<Trip> = {}): Trip => ({
-  dailyPrice: 5000,
+  dailyPrice: 4000,
+  tariff,
   startDate: new Date('2026-01-10T00:00:00Z'),
   endDate: new Date('2026-01-12T00:00:00Z'),
   packageType: 'local',
-  withDriver: false,
-  insurance: false,
   ...changes,
 });
 
 describe('priceTrip', () => {
   it.each([
-    ['local, two days', trip(), 11800],
-    ['outstation', trip({ packageType: 'outstation' }), 17700],
-    ['airport, ignoring the dates', trip({ packageType: 'airport' }), 1770],
-    ['driver', trip({ withDriver: true }), 12980],
-    ['insurance', trip({ insurance: true }), 12272],
-  ])('prices %s', (_, input, expected) => {
-    expect(priceTrip(input)).toBe(expected);
+    ['local', 10500],
+    ['outstation', 12600],
+    ['airport', 2625],
+  ] as const)('charges the published %s fare', (packageType, total) => {
+    expect(priceTrip(trip({ packageType }))).toBe(total);
   });
 
+  it.each([
+    ['local', 8400],
+    ['outstation', 12600],
+    ['airport', 1260],
+  ] as const)(
+    'falls back to the daily rate for %s trips',
+    (packageType, total) => {
+      expect(priceTrip(trip({ packageType, tariff: undefined }))).toBe(total);
+    },
+  );
+
   it('charges a same-day trip as one day', () => {
-    const start = trip().startDate;
-    expect(priceTrip(trip({ endDate: start }))).toBe(5900);
+    const { startDate } = trip();
+    expect(priceTrip(trip({ endDate: startDate }))).toBe(5250);
   });
 });

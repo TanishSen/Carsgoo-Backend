@@ -1,5 +1,4 @@
 import {
-  IsBoolean,
   IsDateString,
   IsEnum,
   IsIn,
@@ -48,16 +47,6 @@ export class CreateBookingDto {
   @IsIn(PACKAGE_TYPES)
   packageType?: PackageType;
 
-  @ApiProperty({ default: false, description: 'Adds a driver to the price' })
-  @IsOptional()
-  @IsBoolean()
-  withDriver?: boolean;
-
-  @ApiProperty({ default: false, description: 'Adds insurance to the price' })
-  @IsOptional()
-  @IsBoolean()
-  insurance?: boolean;
-
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
@@ -65,7 +54,7 @@ export class CreateBookingDto {
 }
 
 export class UpdateBookingDto extends PartialType(
-  OmitType(CreateBookingDto, ['userId', 'carId', 'withDriver', 'insurance']),
+  OmitType(CreateBookingDto, ['userId', 'carId']),
 ) {
   @ApiProperty({ enum: BookingStatus, required: false })
   @IsOptional()
